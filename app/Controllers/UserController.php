@@ -82,7 +82,7 @@ final class UserController extends Controller
             $pdo->commit();
         } catch (PDOException $exception) {
             $this->rollBack($pdo);
-            if ($exception->getCode() === '23000') {
+            if ((string) $exception->getCode() === '23000') {
                 $this->createFormWithError('That email address is already in use.', $data);
                 return;
             }
@@ -180,7 +180,7 @@ final class UserController extends Controller
             $pdo->commit();
         } catch (PDOException $exception) {
             $this->rollBack($pdo);
-            if ($exception->getCode() === '23000') {
+            if ((string) $exception->getCode() === '23000') {
                 $this->renderEditError('That email address is already in use.', $user, $data);
                 return;
             }

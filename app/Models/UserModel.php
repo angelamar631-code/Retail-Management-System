@@ -177,13 +177,15 @@ final class UserModel
                 EXISTS(SELECT 1 FROM stock_transactions WHERE performed_by_user_id = :stock_user) OR
                 EXISTS(SELECT 1 FROM adjustment_requests WHERE requested_by_user_id = :request_user) OR
                 EXISTS(SELECT 1 FROM adjustment_requests WHERE reviewed_by_user_id = :review_user) OR
-                EXISTS(SELECT 1 FROM audit_logs WHERE user_id = :audit_user)'
+                EXISTS(SELECT 1 FROM audit_logs WHERE user_id = :audit_user) OR
+                EXISTS(SELECT 1 FROM settings WHERE updated_by_user_id = :settings_user)'
         );
         $statement->execute([
             'stock_user' => $id,
             'request_user' => $id,
             'review_user' => $id,
             'audit_user' => $id,
+            'settings_user' => $id,
         ]);
 
         return (bool) $statement->fetchColumn();
