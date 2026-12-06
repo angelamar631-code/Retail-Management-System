@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+/storage/logs/*.log
+/storage/exports/*
+!/storage/exports/.gitkeep
+/public/uploads/*
+!/public/uploads/.gitkeep
+.phpunit.cache/
+Thumbs.db
+.DS_Store
