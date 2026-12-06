@@ -6,6 +6,13 @@ $appName = Config::env('APP_NAME', 'Retail Inventory System');
 $authUser = isset($_SESSION['auth_user']) && is_array($_SESSION['auth_user']) ? $_SESSION['auth_user'] : null;
 $isAdministrator = $authUser !== null && ($authUser['role'] ?? '') === 'Administrator';
 $displayName = $authUser !== null && is_string($authUser['name'] ?? null) ? $authUser['name'] : '';
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$requestPath = is_string($requestPath) ? $requestPath : '/';
+if (defined('BASE_URL') && BASE_URL !== '' && str_starts_with($requestPath, BASE_URL)) {
+    $requestPath = substr($requestPath, strlen(BASE_URL));
+}
+$requestPath = rtrim($requestPath, '/') ?: '/';
+$navActive = static fn (string $path): string => $requestPath === $path || str_starts_with($requestPath, $path . '/') ? ' active' : '';
 ?>
 <!doctype html>
 <html lang="en">
@@ -34,7 +41,7 @@ $displayName = $authUser !== null && is_string($authUser['name'] ?? null) ? $aut
         <nav class="sidebar-nav" aria-label="Main navigation">
             <div class="nav-section-label">Workspace</div>
             <?php if ($authUser !== null): ?>
-                <a class="sidebar-link active" href="<?= e(app_url('dashboard')) ?>" aria-current="page">
+                <a class="sidebar-link<?= $navActive('/dashboard') ?>" href="<?= e(app_url('dashboard')) ?>">
                     <span class="nav-icon" aria-hidden="true">▦</span><span>Dashboard</span>
                 </a>
             <?php else: ?>
@@ -43,13 +50,20 @@ $displayName = $authUser !== null && is_string($authUser['name'] ?? null) ? $aut
                 </a>
             <?php endif; ?>
             <div class="nav-section-label mt-4">Management</div>
-            <span class="sidebar-link disabled" aria-disabled="true"><span class="nav-icon" aria-hidden="true">▤</span><span>Products</span><small>Later</small></span>
-            <span class="sidebar-link disabled" aria-disabled="true"><span class="nav-icon" aria-hidden="true">◫</span><span>Categories</span></span>
-            <span class="sidebar-link disabled" aria-disabled="true"><span class="nav-icon" aria-hidden="true">♧</span><span>Suppliers</span></span>
-            <span class="sidebar-link disabled" aria-disabled="true"><span class="nav-icon" aria-hidden="true">⇄</span><span>Stock movements</span></span>
+            <?php if ($authUser !== null): ?>
+                <a class="sidebar-link<?= $navActive('/products') ?>" href="<?= e(app_url('products')) ?>"><span class="nav-icon" aria-hidden="true">▤</span><span>Products</span></a>
+                <a class="sidebar-link<?= $navActive('/categories') ?>" href="<?= e(app_url('categories')) ?>"><span class="nav-icon" aria-hidden="true">◫</span><span>Categories</span></a>
+                <a class="sidebar-link<?= $navActive('/suppliers') ?>" href="<?= e(app_url('suppliers')) ?>"><span class="nav-icon" aria-hidden="true">♧</span><span>Suppliers</span></a>
+                <div class="nav-section-label mt-4">Inventory</div>
+                <a class="sidebar-link<?= $navActive('/inventory/stock-in') ?>" href="<?= e(app_url('inventory/stock-in')) ?>"><span class="nav-icon" aria-hidden="true">＋</span><span>Stock In</span></a>
+                <a class="sidebar-link<?= $navActive('/inventory/stock-out') ?>" href="<?= e(app_url('inventory/stock-out')) ?>"><span class="nav-icon" aria-hidden="true">−</span><span>Stock Out</span></a>
+                <a class="sidebar-link<?= $navActive('/transactions') ?>" href="<?= e(app_url('transactions')) ?>"><span class="nav-icon" aria-hidden="true">⇄</span><span>Transaction history</span></a>
+            <?php endif; ?>
             <?php if ($isAdministrator): ?>
-                <a class="sidebar-link<?= str_starts_with($_SERVER['REQUEST_URI'] ?? '', app_url('users')) ? ' active' : '' ?>"
-                   href="<?= e(app_url('users')) ?>">
+                <div class="nav-section-label mt-4">Administration</div>
+            <?php endif; ?>
+            <?php if ($isAdministrator): ?>
+                <a class="sidebar-link<?= $navActive('/users') ?>" href="<?= e(app_url('users')) ?>">
                     <span class="nav-icon" aria-hidden="true">♙</span><span>Users</span>
                 </a>
             <?php endif; ?>

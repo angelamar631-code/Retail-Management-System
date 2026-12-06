@@ -1,6 +1,6 @@
 # Retail Inventory System
 
-A lightweight PHP MVC foundation for a single-store retail inventory application.
+A lightweight PHP MVC retail inventory application for a single store. It provides session-based authentication, role-protected catalog management, transactional stock movement, and a live inventory dashboard.
 
 ## Requirements
 
@@ -52,6 +52,18 @@ The password must be at least 12 characters. After successful account creation, 
 - Account removal is not offered. Deactivate accounts to preserve references in stock and audit history.
 - State-changing authentication and user-management forms use CSRF tokens.
 
+## Inventory features
+
+- Products, categories, and suppliers have searchable lists, create/edit forms, and activation controls. Catalog records are deactivated rather than deleted.
+- Administrator and Manager roles can manage catalog records. Staff can view the catalog. All authenticated roles can record stock movements and view transaction history.
+- New products start with zero quantity. Product forms do not accept inventory quantity changes.
+- Stock In requires an active product and positive quantity; unit cost and notes are optional.
+- Stock Out requires an active product, a positive quantity, and a reason. The database row is locked during each movement, and insufficient stock is rejected.
+- Product quantity, immutable transaction history, and audit records are written in one database transaction.
+- Deactivating a product rejects its pending adjustment requests with review details in the same transaction. Adjustment request submission and approval screens are not part of this phase.
+- The dashboard uses database counts for active products, low-stock and out-of-stock products, categories, suppliers, and recent stock movements.
+- Transaction history supports search, movement type, and date filters. Reports, CSV export, and optional product image upload remain future work.
+
 ## Routing and structure
 
 - `public/index.php` is the front controller.
@@ -65,9 +77,9 @@ The password must be at least 12 characters. After successful account creation, 
 - `database/seeds/roles.sql` adds the three supported roles.
 - `storage/logs` stores application error logs.
 
-The routes include `/login`, `/logout`, `/dashboard`, and Administrator-only user management. Product, category, supplier, and stock CRUD workflows are not implemented yet.
+Routes include `/login`, `/logout`, `/dashboard`, `/users`, `/products`, `/categories`, `/suppliers`, `/inventory/stock-in`, `/inventory/stock-out`, and `/transactions`. Catalog mutation routes are restricted to Administrators and Managers; user management remains Administrator-only.
 
-When inventory workflows are added, Stock Out must require a reason. Adjustment approval must re-check that the request is still pending and the product is active, recalculate against current stock, and prevent self-approval. Product deactivation must reject all related pending adjustment requests with a review explanation in the same application transaction; they must not be left unresolved.
+Adjustment approval is not implemented in this phase. Before it is added, its workflow must re-check that a request is pending and its product is active, calculate the change from the latest quantity while locking the product row, prevent self-approval, and write approval plus any stock transaction atomically. No-change approvals should not create stock transactions.
 
 ## Database connection behavior
 

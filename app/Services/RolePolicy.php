@@ -21,6 +21,11 @@ final class RolePolicy
         return $this->hasRole($role, 'Administrator');
     }
 
+    public function canManageCatalog(string $role): bool
+    {
+        return in_array($role, ['Administrator', 'Manager'], true);
+    }
+
     public function mayAssignRole(
         string $actorRole,
         int $actorId,

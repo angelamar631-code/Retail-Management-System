@@ -3,6 +3,11 @@ declare(strict_types=1);
 
 use App\Controllers\DashboardController;
 use App\Controllers\AuthController;
+use App\Controllers\CategoryController;
+use App\Controllers\InventoryController;
+use App\Controllers\ProductController;
+use App\Controllers\SupplierController;
+use App\Controllers\TransactionController;
 use App\Controllers\UserController;
 use App\Core\Config;
 use App\Core\Middleware\AuthMiddleware;
@@ -96,6 +101,11 @@ $authService = new AuthService($userModel);
 $authMiddleware = new AuthMiddleware($userModel, $authService, new RolePolicy());
 $authController = new AuthController();
 $userController = new UserController();
+$categoryController = new CategoryController();
+$supplierController = new SupplierController();
+$productController = new ProductController();
+$inventoryController = new InventoryController();
+$transactionController = new TransactionController();
 
 $requireLogin = static function (callable $handler) use ($authMiddleware): callable {
     return static function () use ($authMiddleware, $handler): void {
@@ -107,6 +117,13 @@ $requireLogin = static function (callable $handler) use ($authMiddleware): calla
 $requireAdministrator = static function (callable $handler) use ($authMiddleware): callable {
     return static function () use ($authMiddleware, $handler): void {
         if ($authMiddleware->requireRole('Administrator')) {
+            $handler();
+        }
+    };
+};
+$requireCatalogManager = static function (callable $handler) use ($authMiddleware): callable {
+    return static function () use ($authMiddleware, $handler): void {
+        if ($authMiddleware->requireAnyRole(['Administrator', 'Manager'])) {
             $handler();
         }
     };
@@ -124,4 +141,27 @@ $router->get('/users/edit', $requireAdministrator([$userController, 'editForm'])
 $router->post('/users/update', $requireAdministrator([$userController, 'update']));
 $router->post('/users/status', $requireAdministrator([$userController, 'setStatus']));
 $router->post('/users/password', $requireAdministrator([$userController, 'resetPassword']));
+$router->get('/categories', $requireLogin([$categoryController, 'index']));
+$router->get('/categories/create', $requireCatalogManager([$categoryController, 'createForm']));
+$router->post('/categories/create', $requireCatalogManager([$categoryController, 'create']));
+$router->get('/categories/edit', $requireCatalogManager([$categoryController, 'editForm']));
+$router->post('/categories/update', $requireCatalogManager([$categoryController, 'update']));
+$router->post('/categories/status', $requireCatalogManager([$categoryController, 'setStatus']));
+$router->get('/suppliers', $requireLogin([$supplierController, 'index']));
+$router->get('/suppliers/create', $requireCatalogManager([$supplierController, 'createForm']));
+$router->post('/suppliers/create', $requireCatalogManager([$supplierController, 'create']));
+$router->get('/suppliers/edit', $requireCatalogManager([$supplierController, 'editForm']));
+$router->post('/suppliers/update', $requireCatalogManager([$supplierController, 'update']));
+$router->post('/suppliers/status', $requireCatalogManager([$supplierController, 'setStatus']));
+$router->get('/products', $requireLogin([$productController, 'index']));
+$router->get('/products/create', $requireCatalogManager([$productController, 'createForm']));
+$router->post('/products/create', $requireCatalogManager([$productController, 'create']));
+$router->get('/products/edit', $requireCatalogManager([$productController, 'editForm']));
+$router->post('/products/update', $requireCatalogManager([$productController, 'update']));
+$router->post('/products/status', $requireCatalogManager([$productController, 'setStatus']));
+$router->get('/inventory/stock-in', $requireLogin([$inventoryController, 'stockInForm']));
+$router->post('/inventory/stock-in', $requireLogin([$inventoryController, 'stockIn']));
+$router->get('/inventory/stock-out', $requireLogin([$inventoryController, 'stockOutForm']));
+$router->post('/inventory/stock-out', $requireLogin([$inventoryController, 'stockOut']));
+$router->get('/transactions', $requireLogin([$transactionController, 'index']));
 $router->dispatch(strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'), $path);

@@ -57,11 +57,23 @@ final class AuthMiddleware
 
     public function requireRole(string $role): bool
     {
+        return $this->requireAnyRole([$role]);
+    }
+
+    public function requireAnyRole(array $roles): bool
+    {
         if (!$this->requireAuthenticated()) {
             return false;
         }
 
-        if (!$this->roles->hasRole($this->currentUser['role_name'], $role)) {
+        $authorized = false;
+        foreach ($roles as $role) {
+            if (is_string($role) && $this->roles->hasRole((string) $this->currentUser['role_name'], $role)) {
+                $authorized = true;
+                break;
+            }
+        }
+        if (!$authorized) {
             http_response_code(403);
             View::render('errors/403', ['title' => 'Access denied'], Flash::consumeAll());
             return false;
