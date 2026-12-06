@@ -23,7 +23,7 @@
             <?php foreach ($recentTransactions as $transaction): ?>
                 <tr>
                     <td><strong><?= e($transaction['product_name_snapshot']) ?></strong><small class="d-block text-secondary"><?= e($transaction['product_sku_snapshot']) ?></small></td>
-                    <td><span class="badge text-bg-<?= $transaction['transaction_type'] === 'stock_in' ? 'success' : 'warning' ?>"><?= $transaction['transaction_type'] === 'stock_in' ? 'Stock In' : 'Stock Out' ?></span></td>
+                    <td><span class="badge text-bg-<?= in_array($transaction['transaction_type'], ['stock_in', 'adjustment_increase'], true) ? 'success' : (in_array($transaction['transaction_type'], ['stock_out', 'adjustment_decrease'], true) ? 'warning' : 'secondary') ?>"><?= match ($transaction['transaction_type']) { 'stock_in' => 'Stock In', 'stock_out' => 'Stock Out', 'adjustment_increase' => 'Adjustment increase', 'adjustment_decrease' => 'Adjustment decrease', default => 'Unknown' } ?></span></td>
                     <td class="<?= (int) $transaction['quantity_change'] > 0 ? 'text-success' : 'text-danger' ?> fw-semibold"><?= (int) $transaction['quantity_change'] > 0 ? '+' : '' ?><?= e($transaction['quantity_change']) ?></td>
                     <td><?= e($transaction['after_quantity']) ?></td><td><?= e($transaction['performed_by_name']) ?></td>
                     <td class="text-nowrap"><?= e(date('Y-m-d H:i', strtotime($transaction['created_at']))) ?></td>

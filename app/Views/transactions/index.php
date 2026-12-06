@@ -5,7 +5,7 @@
 <section class="section-card">
     <form class="row g-2 align-items-end mb-3" method="get" action="<?= e(app_url('transactions')) ?>">
         <div class="col-12 col-md-5"><label class="form-label" for="q">Search</label><input class="form-control" id="q" name="q" value="<?= e($filters['search']) ?>" placeholder="Product, reason, reference, or user"></div>
-        <div class="col-6 col-md-2"><label class="form-label" for="type">Movement</label><select class="form-select" id="type" name="type"><option value="">All</option><option value="stock_in" <?= $filters['type'] === 'stock_in' ? 'selected' : '' ?>>Stock In</option><option value="stock_out" <?= $filters['type'] === 'stock_out' ? 'selected' : '' ?>>Stock Out</option></select></div>
+        <div class="col-6 col-md-2"><label class="form-label" for="type">Movement</label><select class="form-select" id="type" name="type"><option value="">All</option><option value="stock_in" <?= $filters['type'] === 'stock_in' ? 'selected' : '' ?>>Stock In</option><option value="stock_out" <?= $filters['type'] === 'stock_out' ? 'selected' : '' ?>>Stock Out</option><option value="adjustment_increase" <?= $filters['type'] === 'adjustment_increase' ? 'selected' : '' ?>>Adjustment +</option><option value="adjustment_decrease" <?= $filters['type'] === 'adjustment_decrease' ? 'selected' : '' ?>>Adjustment −</option></select></div>
         <div class="col-6 col-md-2"><label class="form-label" for="from">From</label><input class="form-control" id="from" type="date" name="from" value="<?= e($filters['from']) ?>"></div>
         <div class="col-6 col-md-2"><label class="form-label" for="to">To</label><input class="form-control" id="to" type="date" name="to" value="<?= e($filters['to']) ?>"></div>
         <div class="col-6 col-md-1"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
@@ -18,7 +18,7 @@
                 <tr>
                     <td class="text-nowrap"><?= e(date('Y-m-d H:i', strtotime($transaction['created_at']))) ?></td>
                     <td><strong><?= e($transaction['product_name_snapshot']) ?></strong><small class="d-block text-secondary"><?= e($transaction['product_sku_snapshot']) ?></small></td>
-                    <td><span class="badge text-bg-<?= $transaction['transaction_type'] === 'stock_in' ? 'success' : 'warning' ?>"><?= $transaction['transaction_type'] === 'stock_in' ? 'Stock In' : 'Stock Out' ?></span></td>
+                    <td><span class="badge text-bg-<?= in_array($transaction['transaction_type'], ['stock_in', 'adjustment_increase'], true) ? 'success' : (in_array($transaction['transaction_type'], ['stock_out', 'adjustment_decrease'], true) ? 'warning' : 'secondary') ?>"><?= match ($transaction['transaction_type']) { 'stock_in' => 'Stock In', 'stock_out' => 'Stock Out', 'adjustment_increase' => 'Adjustment increase', 'adjustment_decrease' => 'Adjustment decrease', default => 'Unknown' } ?></span></td>
                     <td class="<?= (int) $transaction['quantity_change'] > 0 ? 'text-success' : 'text-danger' ?> fw-semibold"><?= (int) $transaction['quantity_change'] > 0 ? '+' : '' ?><?= e($transaction['quantity_change']) ?></td>
                     <td><?= e($transaction['before_quantity']) ?></td><td><?= e($transaction['after_quantity']) ?></td>
                     <td><?= e($transaction['notes'] ?: '—') ?></td><td><?= e($transaction['performed_by_name']) ?></td>

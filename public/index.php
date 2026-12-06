@@ -3,12 +3,15 @@ declare(strict_types=1);
 
 use App\Controllers\DashboardController;
 use App\Controllers\AuthController;
+use App\Controllers\AdjustmentController;
+use App\Controllers\AuditLogController;
 use App\Controllers\CategoryController;
 use App\Controllers\InventoryController;
 use App\Controllers\ProductController;
 use App\Controllers\SupplierController;
 use App\Controllers\TransactionController;
 use App\Controllers\UserController;
+use App\Controllers\SettingsController;
 use App\Core\Config;
 use App\Core\Middleware\AuthMiddleware;
 use App\Core\Router;
@@ -41,6 +44,13 @@ spl_autoload_register(static function (string $class): void {
 require ROOT_PATH . '/app/Core/helpers.php';
 
 $appConfig = require ROOT_PATH . '/config/app.php';
+$isProduction = strtolower($appConfig['environment']) === 'production';
+$isHttps = isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off';
+if ($isProduction && !$isHttps) {
+    http_response_code(400);
+    exit('HTTPS is required when APP_ENV is production.');
+}
+$debugEnabled = $appConfig['debug'] && !$isProduction;
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
@@ -53,7 +63,7 @@ set_error_handler(static function (int $severity, string $message, string $file,
     throw new ErrorException($message, 0, $severity, $file, $line);
 });
 
-set_exception_handler(static function (Throwable $exception) use ($appConfig): void {
+set_exception_handler(static function (Throwable $exception) use ($debugEnabled): void {
     $logMessage = sprintf(
         "[%s] %s in %s:%d\n",
         date(DATE_ATOM),
@@ -64,7 +74,7 @@ set_exception_handler(static function (Throwable $exception) use ($appConfig): v
     error_log($logMessage, 3, STORAGE_PATH . '/logs/app.log');
 
     http_response_code(500);
-    $debugMessage = $appConfig['debug']
+    $debugMessage = $debugEnabled
         ? $exception->getMessage() . "\n" . $exception->getFile() . ':' . $exception->getLine()
         : '';
     View::render('errors/500', ['title' => 'Application error', 'debugMessage' => $debugMessage]);
@@ -74,7 +84,7 @@ ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
 session_set_cookie_params([
     'httponly' => true,
-    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'secure' => $isHttps || $isProduction,
     'samesite' => 'Lax',
     'path' => '/',
 ]);
@@ -106,6 +116,9 @@ $supplierController = new SupplierController();
 $productController = new ProductController();
 $inventoryController = new InventoryController();
 $transactionController = new TransactionController();
+$adjustmentController = new AdjustmentController();
+$auditLogController = new AuditLogController();
+$settingsController = new SettingsController();
 
 $requireLogin = static function (callable $handler) use ($authMiddleware): callable {
     return static function () use ($authMiddleware, $handler): void {
@@ -164,4 +177,15 @@ $router->post('/inventory/stock-in', $requireLogin([$inventoryController, 'stock
 $router->get('/inventory/stock-out', $requireLogin([$inventoryController, 'stockOutForm']));
 $router->post('/inventory/stock-out', $requireLogin([$inventoryController, 'stockOut']));
 $router->get('/transactions', $requireLogin([$transactionController, 'index']));
+$router->get('/adjustments', $requireLogin([$adjustmentController, 'index']));
+$router->get('/adjustments/create', $requireLogin([$adjustmentController, 'createForm']));
+$router->post('/adjustments/create', $requireLogin([$adjustmentController, 'create']));
+$router->post('/adjustments/approve', $requireCatalogManager([$adjustmentController, 'approve']));
+$router->post('/adjustments/reject', $requireCatalogManager([$adjustmentController, 'reject']));
+$router->get('/audit-logs', $requireAdministrator([$auditLogController, 'index']));
+$router->get('/settings', $requireAdministrator([$settingsController, 'index']));
+$router->get('/settings/create', $requireAdministrator([$settingsController, 'createForm']));
+$router->post('/settings/create', $requireAdministrator([$settingsController, 'create']));
+$router->get('/settings/edit', $requireAdministrator([$settingsController, 'editForm']));
+$router->post('/settings/update', $requireAdministrator([$settingsController, 'update']));
 $router->dispatch(strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'), $path);

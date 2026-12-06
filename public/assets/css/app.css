@@ -194,6 +194,7 @@ body {
 .status-pill.inactive { background: #f0f2f5; color: #69758a; }
 .empty-state-code { margin-bottom: 10px; color: #cbd4e4; font-size: 4rem; font-weight: 800; letter-spacing: -.08em; }
 .debug-message { max-width: 700px; margin-top: 22px; padding: 14px; border: 1px solid #f1d0d0; border-radius: 8px; background: #fff; color: #8c3737; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+.audit-data, .setting-value { max-width: 34rem; max-height: 10rem; margin: .4rem 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (max-width: 991.98px) {
     .sidebar { --bs-offcanvas-width: 280px; }

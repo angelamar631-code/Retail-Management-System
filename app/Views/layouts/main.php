@@ -58,14 +58,15 @@ $navActive = static fn (string $path): string => $requestPath === $path || str_s
                 <a class="sidebar-link<?= $navActive('/inventory/stock-in') ?>" href="<?= e(app_url('inventory/stock-in')) ?>"><span class="nav-icon" aria-hidden="true">＋</span><span>Stock In</span></a>
                 <a class="sidebar-link<?= $navActive('/inventory/stock-out') ?>" href="<?= e(app_url('inventory/stock-out')) ?>"><span class="nav-icon" aria-hidden="true">−</span><span>Stock Out</span></a>
                 <a class="sidebar-link<?= $navActive('/transactions') ?>" href="<?= e(app_url('transactions')) ?>"><span class="nav-icon" aria-hidden="true">⇄</span><span>Transaction history</span></a>
+                <a class="sidebar-link<?= $navActive('/adjustments') ?>" href="<?= e(app_url('adjustments')) ?>"><span class="nav-icon" aria-hidden="true">±</span><span>Adjustments</span></a>
             <?php endif; ?>
             <?php if ($isAdministrator): ?>
                 <div class="nav-section-label mt-4">Administration</div>
-            <?php endif; ?>
-            <?php if ($isAdministrator): ?>
                 <a class="sidebar-link<?= $navActive('/users') ?>" href="<?= e(app_url('users')) ?>">
                     <span class="nav-icon" aria-hidden="true">♙</span><span>Users</span>
                 </a>
+                <a class="sidebar-link<?= $navActive('/audit-logs') ?>" href="<?= e(app_url('audit-logs')) ?>"><span class="nav-icon" aria-hidden="true">≡</span><span>Audit logs</span></a>
+                <a class="sidebar-link<?= $navActive('/settings') ?>" href="<?= e(app_url('settings')) ?>"><span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span></a>
             <?php endif; ?>
         </nav>
         <div class="sidebar-footer">

@@ -57,7 +57,6 @@ final class StockTransactionModel
                     st.after_quantity, st.notes, st.created_at, u.name AS performed_by_name
              FROM stock_transactions st
              INNER JOIN users u ON u.id = st.performed_by_user_id
-             WHERE st.transaction_type IN ('stock_in', 'stock_out')
              ORDER BY st.created_at DESC, st.id DESC
              LIMIT :limit"
         );
@@ -68,10 +67,10 @@ final class StockTransactionModel
 
     private function conditions(array $filters): array
     {
-        $conditions = ["st.transaction_type IN ('stock_in', 'stock_out')"];
+        $conditions = ['1 = 1'];
         $parameters = [];
 
-        if (in_array($filters['type'] ?? '', ['stock_in', 'stock_out'], true)) {
+        if (in_array($filters['type'] ?? '', ['stock_in', 'stock_out', 'adjustment_increase', 'adjustment_decrease'], true)) {
             $conditions[] = 'st.transaction_type = :type';
             $parameters['type'] = $filters['type'];
         }
